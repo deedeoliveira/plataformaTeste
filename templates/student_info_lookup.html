@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Info Lookup</title>
+</head>
+<body>
+  <h2>Get Student Information</h2>
+  <label for="studentNumber">Student Number:</label>
+  <input type="text" id="studentNumber" placeholder="Enter student number">
+  <button onclick="fetchStudentInfo()">Search</button>
+
+  <div id="result" style="margin-top: 20px;"></div>
+  <pre id="rawJson" style="margin-top: 20px; background: #f4f4f4; padding: 10px;"></pre>
+
+  <script>
+    async function fetchStudentInfo() {
+      const studentNumber = document.getElementById("studentNumber").value;
+      const resultDiv = document.getElementById("result");
+      const rawJsonDiv = document.getElementById("rawJson");
+      resultDiv.innerHTML = "Loading...";
+      rawJsonDiv.textContent = "";
+
+      try {
+        const response = await fetch(`/api/student-info?studentNumber=${encodeURIComponent(studentNumber)}`);
+        const data = await response.json();
+
+        if (response.ok) {
+          resultDiv.innerHTML = `
+            <p><strong>Student IRI:</strong> ${data.studentIRI}</p>
+            <p><strong>Class:</strong> ${data.studentClass}</p>
+            <p><strong>Student Name:</strong> ${data.studentFirstName} ${data.studentLastName}</p>
+            <p><strong>Supervisor:</strong> ${data.supervisorFirstName} ${data.supervisorLastName}</p>
+            <p><strong>Supervisor IRI:</strong> ${data.supervisorIRI}</p>
+          `;
+          rawJsonDiv.textContent = JSON.stringify(data, null, 2);
+        } else {
+          resultDiv.innerHTML = `<p style="color:red;">${data.error}</p>`;
+          rawJsonDiv.textContent = JSON.stringify(data, null, 2);
+        }
+      } catch (error) {
+        resultDiv.innerHTML = `<p style="color:red;">Error: ${error.message}</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
